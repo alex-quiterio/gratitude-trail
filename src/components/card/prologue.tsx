@@ -11,10 +11,10 @@ export function Prologue() {
     <p
       style={{
         color: "var(--ink-soft)",
-        fontSize: ".95rem",
+        fontSize: "1rem",
         lineHeight: 1.8,
         margin: "0 auto",
-        maxWidth: 440,
+        maxWidth: 640,
       }}
     >
       Once upon a time, a small token set out into the world carrying nothing
