@@ -24,7 +24,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || DEFAULT_TITLE, {
       body: data.body || DEFAULT_BODY,
       icon: "/icon.png",
-      badge: "/icon.png",
+      badge: "/badge.png", // Android draws this as a single-colour silhouette
       tag: data.token || "gratitude",
       renotify: true,
       data: { token: data.token },
