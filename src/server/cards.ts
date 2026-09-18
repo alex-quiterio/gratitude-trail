@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import { sql, type Card, type Entry } from "./db";
+import { sql, type Card, type Entry } from "@/server/db";
 
 // Resolve the public QR token to a card. Returns null for unknown OR retired
 // cards so the caller can't tell the two apart (don't leak card existence).

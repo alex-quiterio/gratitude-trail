@@ -1,16 +1,52 @@
+/* Default palette. Pages override these per theme — see src/themes. */
+:root {
+  --bg: #fdf8ef;
+  --glow-a: #f5e2c4;
+  --glow-b: #ede5d8;
+  --surface: #fffcf7;
+  --ink: #2d2318;
+  --ink-soft: #7a6555;
+  --muted: #b09880;
+  --faint: #d9cfc1;
+  --line: #e8ddd0;
+  --accent: #c4864a;
+  --accent-strong: #a3702d;
+  --accent-tint: #fff4e8;
+  --on-accent: #ffffff;
+  --danger: #b4452f;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-::selection { background: #f0d5b0; color: #2d2318; }
+::selection { background: var(--accent-tint); color: var(--ink); }
 
 body {
   margin: 0;
   font-family: var(--font-body), Georgia, serif;
-  background: #fdf8ef;
+  background: var(--bg);
   background-image:
-    radial-gradient(ellipse at 70% -5%, #f5e2c4 0%, transparent 50%),
-    radial-gradient(ellipse at 15% 100%, #ede5d8 0%, transparent 45%);
+    radial-gradient(ellipse at 70% -5%, var(--glow-a) 0%, transparent 50%),
+    radial-gradient(ellipse at 15% 100%, var(--glow-b) 0%, transparent 45%);
+  background-attachment: fixed;
   min-height: 100vh;
-  color: #2d2318;
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Fractal line art behind the page — see components/ui/fractal-backdrop. */
+.fractal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--accent);
+}
+
+.fractal-backdrop svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @keyframes fadeSlideIn {
@@ -22,30 +58,32 @@ body {
   animation: fadeSlideIn 0.55s ease forwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
+
 .sign-input, .sign-textarea {
   transition: border-color 0.18s, box-shadow 0.18s;
 }
 
-.sign-input:focus {
-  outline: none;
-  border-bottom-color: var(--accent, #c4864a) !important;
-  box-shadow: 0 2px 0 0 var(--accent, #c4864a);
+.sign-input::placeholder, .sign-textarea::placeholder {
+  color: var(--muted);
 }
 
-.sign-textarea:focus {
+.sign-input:focus, .sign-textarea:focus {
   outline: none;
-  border-bottom-color: var(--accent, #c4864a) !important;
-  box-shadow: 0 2px 0 0 var(--accent, #c4864a);
+  border-bottom-color: var(--accent) !important;
+  box-shadow: 0 2px 0 0 var(--accent);
 }
 
 .pass-btn {
-  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.15s;
+  transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.15s;
 }
 
 .pass-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #b57538 0%, #8f5f22 100%) !important;
+  filter: brightness(0.93);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(122, 79, 46, 0.32) !important;
+  box-shadow: 0 8px 20px rgba(45, 35, 24, 0.3) !important;
 }
 
 .pass-btn:active:not(:disabled) {
@@ -57,7 +95,7 @@ body {
 }
 
 .timeline-entry:hover {
-  background: var(--accent-tint, #fff4e8) !important;
-  border-color: var(--accent, #c4864a) !important;
+  background: var(--accent-tint) !important;
+  border-color: var(--accent) !important;
   transform: translateX(3px);
 }

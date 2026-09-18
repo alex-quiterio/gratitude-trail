@@ -48,3 +48,25 @@ create index if not exists entries_card_created_idx
 -- Optional guard: stop the same name appending twice in a row within a short
 -- window. Left as a comment because it needs app-level logic, not a constraint.
 -- See README "Abuse & rate limiting".
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- push_subscriptions: Web Push opt-ins, one row per (card, browser).
+--
+-- A browser has a single push endpoint for the whole site, so the same
+-- endpoint appears once for every card that browser follows.
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists push_subscriptions (
+    id          serial      primary key,
+    card_id     uuid        not null references cards(id) on delete cascade,
+    endpoint    text        not null,                  -- browser-issued push URL
+    p256dh      text        not null,                  -- browser public key
+    auth        text        not null,                  -- payload auth secret
+    created_at  timestamptz not null default now(),
+    updated_at  timestamptz not null default now()     -- stamped when re-sent
+);
+
+create unique index if not exists push_subscriptions_card_endpoint_idx
+    on push_subscriptions (card_id, endpoint);
+
+create index if not exists push_subscriptions_endpoint_idx
+    on push_subscriptions (endpoint);

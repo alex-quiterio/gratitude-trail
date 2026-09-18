@@ -72,3 +72,7 @@ export const GRATITUDE_QUOTES = [
 export function pickQuote(seed: number): (typeof GRATITUDE_QUOTES)[number] {
   return GRATITUDE_QUOTES[seed % GRATITUDE_QUOTES.length];
 }
+
+export function randomQuote(): (typeof GRATITUDE_QUOTES)[number] {
+  return GRATITUDE_QUOTES[Math.floor(Math.random() * GRATITUDE_QUOTES.length)];
+}

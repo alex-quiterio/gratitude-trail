@@ -1,7 +1,7 @@
 // Mint N cards and print them as CSV (URL;Title) ready for a QR batch job.
 //
 //   pnpm card:bulk 10
-import { createCard } from "../src/lib/cards";
+import { createCard } from "@/server/cards";
 
 async function main() {
   const count = parseInt(process.argv[2] ?? "", 10);
