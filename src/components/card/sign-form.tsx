@@ -213,7 +213,7 @@ export function SignForm({ token }: { token: string }) {
           className="sign-textarea"
           style={{
             ...inputStyle,
-            minHeight: 80,
+            minHeight: 120,
             resize: "vertical",
             lineHeight: 1.65,
             fontSize: ".95rem",

@@ -4,7 +4,7 @@ import type { ActiveTheme } from "@/themes";
 export function SeasonalNote({ theme }: { theme: ActiveTheme }) {
   const { seasonal, moon } = theme;
   return (
-    <div style={{ margin: "0 auto 1.4rem", maxWidth: 440 }}>
+    <div style={{ margin: "0 auto 1.4rem", maxWidth: 640 }}>
       {seasonal && (
         <>
           <p

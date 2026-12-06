@@ -12,7 +12,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const quote = randomQuote();
 
   return (
-    <ThemedPage theme={theme} maxWidth={520}>
+    <ThemedPage theme={theme} maxWidth={760}>
       <div style={{ textAlign: "center", paddingTop: "1.5rem" }}>
         <PageHeader theme={theme} title="The Tale of the Wandering Token" />
 
@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             borderLeft: "3px solid var(--accent)",
             borderRadius: "0 12px 12px 0",
             textAlign: "left",
-            maxWidth: 420,
+            maxWidth: 620,
           }}
         >
           <p

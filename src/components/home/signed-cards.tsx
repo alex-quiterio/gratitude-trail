@@ -43,7 +43,7 @@ export function SignedCards() {
   if (cards.length === 0) return null;
 
   return (
-    <section style={{ textAlign: "left", maxWidth: 420, margin: "3rem auto 0" }}>
+    <section style={{ textAlign: "left", maxWidth: 620, margin: "3rem auto 0" }}>
       <SectionHeading>Tales you are part of</SectionHeading>
 
       <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: ".5rem" }}>

@@ -32,7 +32,7 @@ export default async function CardPage({
 
   return (
     <EntriesProvider token={card.qr_token} initialEntries={entries}>
-      <ThemedPage theme={theme} maxWidth={580}>
+      <ThemedPage theme={theme} maxWidth={760}>
         <header style={{ textAlign: "center", marginBottom: "2.75rem" }}>
           <PageHeader theme={theme} title={card.title ?? "A Moment Worth Carrying"} />
 
