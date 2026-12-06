@@ -1,123 +1,69 @@
-import { GRATITUDE_QUOTES } from "@/lib/quotes";
-import { SignedCards } from "./signed-cards";
+import { SignedCards } from "@/components/home/signed-cards";
+import { PageHeader } from "@/components/ui/page-header";
+import { ThemedPage } from "@/components/ui/themed-page";
+import { randomQuote } from "@/lib/quotes";
+import { firstParam, type SearchParams } from "@/lib/search-params";
+import { resolveTheme } from "@/themes";
 
-export default function Home() {
-  const quote = GRATITUDE_QUOTES[Math.floor(Math.random() * GRATITUDE_QUOTES.length)];
+export default async function Home({ searchParams }: { searchParams: SearchParams }) {
+  // Reading the query also keeps this page per-request, so the theme follows
+  // the calendar and the quote changes on every visit.
+  const theme = resolveTheme({ preview: await firstParam(searchParams, "theme") });
+  const quote = randomQuote();
+
   return (
-    <main
-      style={{
-        maxWidth: 520,
-        margin: "0 auto",
-        padding: "5rem 1.5rem",
-        textAlign: "center",
-      }}
-    >
-      <p
-        style={{
-          fontSize: ".67rem",
-          letterSpacing: ".22em",
-          textTransform: "uppercase",
-          color: "#c4864a",
-          margin: "0 0 1rem",
-          fontWeight: 600,
-        }}
-      >
-        ✦ Gratitude Token ✦
-      </p>
+    <ThemedPage theme={theme} maxWidth={520}>
+      <div style={{ textAlign: "center", paddingTop: "1.5rem" }}>
+        <PageHeader theme={theme} title="The Tale of the Wandering Token" />
 
-      <h1
-        style={{
-          fontFamily: "var(--font-heading), Georgia, serif",
-          fontSize: "clamp(2rem, 6vw, 2.8rem)",
-          fontWeight: 700,
-          fontStyle: "italic",
-          lineHeight: 1.15,
-          color: "#2d2318",
-          margin: "0 0 1.5rem",
-          letterSpacing: "-.015em",
-        }}
-      >
-        A Token&rsquo;s Journey
-      </h1>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: ".8rem",
-          justifyContent: "center",
-          margin: "0 auto 1.5rem",
-          maxWidth: 180,
-        }}
-      >
-        <div
-          style={{
-            height: 1,
-            flex: 1,
-            background: "linear-gradient(to right, transparent, #d4b896)",
-          }}
-        />
-        <span style={{ color: "#c4864a", fontSize: "1.1rem" }}>❧</span>
-        <div
-          style={{
-            height: 1,
-            flex: 1,
-            background: "linear-gradient(to left, transparent, #d4b896)",
-          }}
-        />
-      </div>
-
-      <p
-        style={{
-          color: "#7a6555",
-          fontSize: "1rem",
-          lineHeight: 1.8,
-          margin: "0 0 2rem",
-        }}
-      >
-        Every token carries a story. It passes from hand to hand, gathering
-        names and moments along the way. Scan the QR code to read its journey —
-        and leave a little piece of yours behind.
-      </p>
-
-      <blockquote
-        style={{
-          margin: "0 auto",
-          padding: "1.2rem 1.5rem",
-          background: "#fff4e8",
-          borderLeft: "3px solid #c4864a",
-          borderRadius: "0 12px 12px 0",
-          textAlign: "left",
-          maxWidth: 420,
-        }}
-      >
-        <p
-          style={{
-            fontFamily: "var(--font-heading), Georgia, serif",
-            fontSize: "1.05rem",
-            fontStyle: "italic",
-            color: "#2d2318",
-            lineHeight: 1.65,
-            margin: "0 0 .5rem",
-          }}
-        >
-          &ldquo;{quote.text}&rdquo;
+        <p style={{ color: "var(--ink-soft)", fontSize: "1rem", lineHeight: 1.8, margin: "0 0 2rem" }}>
+          Once, not so very long ago, someone felt thankful and had nowhere to
+          put it. So they pressed the feeling into a small card and gave it
+          away. The card has been wandering ever since — hand to hand, pocket
+          to pocket — and everyone who holds it leaves a name behind before
+          letting it go. If one has found its way to you, scan it. The story
+          is waiting for your line.
         </p>
-        <cite
+
+        <blockquote
           style={{
-            fontSize: ".72rem",
-            letterSpacing: ".12em",
-            textTransform: "uppercase",
-            color: "#c4864a",
-            fontStyle: "normal",
-            fontWeight: 600,
+            margin: "0 auto",
+            padding: "1.2rem 1.5rem",
+            background: "var(--accent-tint)",
+            borderLeft: "3px solid var(--accent)",
+            borderRadius: "0 12px 12px 0",
+            textAlign: "left",
+            maxWidth: 420,
           }}
         >
-          — {quote.author}
-        </cite>
-      </blockquote>
+          <p
+            style={{
+              fontFamily: "var(--font-heading), Georgia, serif",
+              fontSize: "1.05rem",
+              fontStyle: "italic",
+              color: "var(--ink)",
+              lineHeight: 1.65,
+              margin: "0 0 .5rem",
+            }}
+          >
+            &ldquo;{quote.text}&rdquo;
+          </p>
+          <cite
+            style={{
+              fontSize: ".72rem",
+              letterSpacing: ".12em",
+              textTransform: "uppercase",
+              color: "var(--accent-strong)",
+              fontStyle: "normal",
+              fontWeight: 600,
+            }}
+          >
+            — {quote.author}
+          </cite>
+        </blockquote>
 
-      <SignedCards />
-    </main>
+        <SignedCards />
+      </div>
+    </ThemedPage>
   );
 }

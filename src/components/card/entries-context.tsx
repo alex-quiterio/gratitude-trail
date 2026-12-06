@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import type { Entry } from "@/lib/db";
+import type { Entry } from "@/server/db";
 
 const EntriesContext = createContext<Entry[]>([]);
 

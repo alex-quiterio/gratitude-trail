@@ -8,7 +8,13 @@ When someone scans it, they land on a page that shows every person who has held
 that card before them — and they can leave their own name, and a note.
 
 > Each token page picks a random warm accent color on every load — amber,
-terracotta, sage, teal, mauve — so no two visits feel quite the same.
+terracotta, sage, teal, mauve — so no two visits feel quite the same. On
+certain days of the year the whole page changes instead: see
+[Seasonal themes](#seasonal-themes).
+
+The pages read like a fable told for the first time — *"Once upon a time, a
+small token set out into the world carrying nothing but a thank-you…"* — and
+every signature becomes a numbered chapter of that card's tale.
 
 
 ## Print these on the card's reverse side
@@ -46,6 +52,47 @@ browser's Web Push API handles delivery.
 
 ---
 
+## Seasonal themes
+
+On particular days the page dresses for the occasion: its own palette, ornament,
+fractal backdrop, and a one-line blessing under the title. The rest of the year
+it keeps the everyday paper look. Tonight's moon phase is always shown.
+
+| theme | when |
+|-------|------|
+| The Turning of the Year | Dec 31 – Jan 1 |
+| Christmastide | Dec 24 – 26 |
+| Eastertide | Good Friday – Easter Monday (computed) |
+| Samhain · All Hallows' Eve | Oct 31 – Nov 1 |
+| Imbolc · Candlemas | Feb 1 – 2 |
+| Ostara · Spring Equinox | March equinox ± 1 day (computed) |
+| Beltane · May Eve | Apr 30 – May 1 |
+| Litha · Midsummer | June solstice ± 1 day (computed) |
+| Lughnasadh · First Harvest | Aug 1 – 2 |
+| World Gratitude Day | Sep 21 |
+| Mabon · Autumn Equinox | September equinox ± 1 day (computed) |
+| Yule · Winter Solstice | December solstice ± 1 day (computed) |
+| Full Moon | the day of each full moon (computed) |
+| Dark Moon | the day of each new moon (computed) |
+
+The table is in priority order: when two themes share a day, the higher one
+wins. The sabbats follow the northern-hemisphere wheel of the year.
+
+- **Preview any theme** by adding `?theme=<id>` to a page, e.g.
+  `/?theme=samhain` or `/c/<token>?theme=yule`. Ids: `new-year`, `christmas`,
+  `easter`, `samhain`, `imbolc`, `ostara`, `beltane`, `litha`, `lughnasadh`,
+  `gratitude-day`, `mabon`, `yule`, `full-moon`, `dark-moon` — or `everyday`
+  for the ordinary look.
+- **Themes switch at midnight UTC** unless `THEME_TIMEZONE` is set to an IANA
+  zone such as `Europe/Lisbon`.
+- **Add a theme** by appending an entry to `src/themes/seasonal.ts`: a palette
+  (start from `paper(…)` or `night(…)`), a fractal, and a `days` rule.
+
+Easter, the equinoxes and solstices, and the moon are computed in
+`src/themes/calendar.ts` (Meeus' algorithms) — no date tables to maintain.
+
+---
+
 ## Data model
 
 Two tables. The whole idea is an **append-only log keyed by card** — the
@@ -67,13 +114,14 @@ ordered `entries` for a card *are* the timeline.
 |--------------|---------------|----------------------------------------------------------|
 | `id`         | `serial` PK   |                                                          |
 | `card_id`    | `uuid` FK     | → `cards.id`, `on delete cascade`                        |
-| `endpoint`   | `text` unique | browser-issued push URL                                  |
+| `endpoint`   | `text`        | browser-issued push URL; unique together with `card_id`  |
 | `p256dh`     | `text`        | browser public key for payload encryption                |
 | `auth`       | `text`        | auth secret for payload encryption                       |
 | `created_at` | `timestamptz` |                                                          |
 | `updated_at` | `timestamptz` | stamped on upsert when a subscription is refreshed       |
 
-One row per browser instance that opted in on a specific card. Dead
+One row per (card, browser). A browser has a single push endpoint for the
+whole site, so the same endpoint appears once for every card it follows. Dead
 subscriptions (410 / 404 from the push relay) are pruned automatically on the
 next fan-out.
 
@@ -84,7 +132,7 @@ next fan-out.
 | `id`         | `uuid` PK     |                                                          |
 | `card_id`    | `uuid` FK     | → `cards.id`, `on delete cascade`                        |
 | `username`   | `text`        | free-text display name, 1–40 chars (CHECK)               |
-| `message`    | `text` null   | optional note, ≤ 280 chars (CHECK)                       |
+| `message`    | `text` null   | optional note, ≤ 10 000 chars (CHECK)                    |
 | `created_at` | `timestamptz` | ordering key for the timeline                            |
 
 Timeline query: `select … from entries where card_id = $1 order by created_at asc`,
@@ -122,15 +170,29 @@ the upgrade path.
 The server sends notifications directly to the browser's push relay (Google's
 for Chrome, Mozilla's for Firefox) using the standard Web Push protocol.
 VAPID keys identify the server — generate once and store as env vars. No
-Firebase, no external account. Dead subscriptions are pruned on the next
-fan-out. On iOS, the app must be installed to the home screen (PWA) first;
-the `manifest.json` enables this for iOS 16.4+.
+Firebase, no external account. On iOS, the app must be installed to the home
+screen (PWA) first; the `manifest.json` enables this for iOS 16.4+.
+
+**Push delivery is built to survive the ways web push quietly breaks.**
+- The fan-out runs in `after()`, so a serverless function stays alive until
+  every push is sent instead of being frozen when the response returns.
+- Each send has a timeout and is retried twice on network errors, 429 and 5xx.
+  Messages are sent with high urgency and a 24-hour TTL, so a dozing or offline
+  phone still gets them.
+- Subscriptions are keyed by (card, endpoint), so one browser can follow many
+  cards.
+- Browsers rotate and drop subscriptions without telling anyone. The page
+  re-sends its subscription on every visit to a followed card, and the service
+  worker handles `pushsubscriptionchange` by re-subscribing and calling
+  `/api/push/refresh`. A subscription made with an old VAPID key is replaced.
+- The service worker always shows a notification for a push (browsers revoke
+  permission from sites that stay silent) and activates new versions at once.
 
 **Postgres over Firestore.**
 The core operation is an *ordered, relational* read. Postgres wins here: CHECK
 constraints enforce data quality at the storage layer, the timeline is a plain
 SQL query, and relational growth (a real `users` table, analytics) is natural.
-`@vercel/postgres` is also a first-class Vercel primitive. Firestore would work,
+Firestore would work,
 but ordering and integrity are more awkward and schema management is harder to
 reason about long-term.
 
@@ -151,39 +213,65 @@ reason about long-term.
 
 ## Stack
 
-Next.js 14 (App Router) · `@vercel/postgres` · `web-push` · Playfair Display +
-Lora via `next/font/google`. Deploys to Vercel; runs locally against any
-Postgres.
+Next.js 16 (App Router) · React 19 · TypeScript 7 · `postgres` · `web-push` ·
+Playfair Display + Lora via `next/font/google`. Needs Node 22 or newer. Deploys
+to Vercel; runs locally against any Postgres.
+
+Imports always use the `@/` alias (→ `src/`), never relative paths.
 
 ```
 db/
-  migrations/0001_init.sql               cards + entries tables
-  migrations/0003_push_subscriptions.sql push opt-in table
-  migrations/0004_push_subscriptions_updated_at.sql
+  schema.sql                    the current schema in one file
+  migrations/                   ordered, re-runnable SQL (0001 … 0004)
 
 src/
-  lib/db.ts                     postgres client + row types
-  lib/cards.ts                  data access: resolve token, timeline, append, mint
-  lib/push.ts                   VAPID setup, save/remove subscription, fan-out sender
-  app/layout.tsx                fonts, manifest, SW registration
-  app/sw-register.tsx           client component — registers public/sw.js
-  app/globals.css               animations, hover states, CSS variable theming
-  app/page.tsx                  home — rotating quote + signed-cards history
-  app/signed-cards.tsx          client component — localStorage → card list
-  app/c/[token]/page.tsx        scan landing — accent + live timeline
-  app/c/[token]/entries-context.tsx  shared polling context (count + list)
-  app/c/[token]/sign-form.tsx   sign form + subscribe button
-  app/c/[token]/live-entries.tsx     animated live entry list
-  app/c/[token]/live-count.tsx       live soul count in header
-  app/api/cards/[token]/entries/route.ts   GET timeline / POST entry + push fan-out
-  app/api/cards/[token]/subscribe/route.ts POST subscribe / DELETE unsubscribe
+  app/                          routes only — pages, layout, API handlers
+    layout.tsx                  fonts, manifest, SW registration
+    globals.css                 default palette (CSS variables), hover states
+    page.tsx                    home — the fable, a quote, tales you signed
+    c/[token]/page.tsx          a card — prologue, sign form, the tale so far
+    api/cards/[token]/entries/route.ts    GET timeline / POST entry + push fan-out
+    api/cards/[token]/subscribe/route.ts  POST follow / DELETE unfollow a card
+    api/push/refresh/route.ts             POST — a browser rotated its endpoint
+
+  components/
+    card/                       client components for a card page
+      entries-context.tsx         shared polling context for the timeline
+      prologue.tsx                the opening of the tale, with the live count
+      sign-form.tsx               sign form, then the push opt-in
+      journey.tsx                 "The Tale So Far" summary
+      live-entries.tsx            the chapters, highlighting new arrivals
+    home/signed-cards.tsx       cards this browser signed (localStorage)
+    ui/                         presentational pieces shared by both pages
+      themed-page.tsx             palette + backdrop + centred column
+      page-header.tsx             eyebrow, title, ornament, seasonal note
+      fractal-backdrop.tsx        fixed SVG line art behind the page
+      …                           eyebrow, divider, section heading, theme style
+    sw-register.tsx             registers public/sw.js
+
+  server/                       server-only: touches the database or secrets
+    db.ts                       postgres client + row types
+    cards.ts                    resolve token, timeline, append, mint
+    push.ts                     VAPID, subscriptions, fan-out with retries
+
+  themes/                       what the page looks like on a given day
+    calendar.ts                 Easter, equinoxes/solstices, moon phases
+    palettes.ts                 paper + night base palettes, everyday accents
+    seasonal.ts                 the themes and the days they apply
+    resolve.ts                  pick the theme for "now" (or a preview)
+
+  lib/                          small helpers with no server dependencies
+    push-client.ts              browser side of push: subscribe, refresh
+    signed-cards.ts             which cards this browser signed
+    fractals.ts                 tree, Koch snowflake, nested pentagram → SVG paths
+    format.ts  quotes.ts  search-params.ts
 
 public/
-  sw.js                         service worker — push handler + notification click
+  sw.js                         service worker — push, subscription change, click
   manifest.json                 PWA manifest (required for iOS push support)
   icon.png                      app icon (notifications + favicon + home screen)
 
-scripts/new-card.ts             mint a card and print its QR URL
+scripts/                        new-card, bulk-cards, migrate, seed
 ```
 
 ---
@@ -196,7 +284,7 @@ pnpm install
 createdb gratitude          # or any Postgres instance you control
 pnpm db:migrate
 pnpm db:seed                # optional — loads a demo card + sample timeline
-pnpm dev                    # → http://localhost:3000/c/demo-card-001
+pnpm dev                    # → http://localhost:3000
 ```
 
 **Generate VAPID keys** (one-time — commit the public key, keep the private key secret):
@@ -227,6 +315,8 @@ pnpm card:new "Morning Fog on Water"
 1. Push this repo and import it in Vercel.
 2. Add a Postgres store (Storage → Postgres / Neon) — `POSTGRES_URL` is
    injected automatically.
-3. Run `0001_init.sql` once against it (Vercel's SQL console or `psql`).
+3. Run every file in `db/migrations/` against it, in order (`pnpm db:migrate`
+   with `POSTGRES_URL` pointing at it, Vercel's SQL console, or `psql`). They
+   are safe to re-run, so do this again whenever a migration is added.
 4. Set `NEXT_PUBLIC_BASE_URL` to your production domain.
 5. Mint cards, print QR codes, set them free.

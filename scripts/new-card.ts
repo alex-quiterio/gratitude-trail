@@ -3,7 +3,7 @@
 //   pnpm card:new "Team retro 2026"
 //
 // Requires POSTGRES_URL in the environment (see .env.example).
-import { createCard } from "../src/lib/cards";
+import { createCard } from "@/server/cards";
 
 async function main() {
   const title = process.argv.slice(2).join(" ") || null;

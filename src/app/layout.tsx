@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Playfair_Display, Lora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { SwRegister } from "./sw-register";
-import "./globals.css";
+import { SwRegister } from "@/components/sw-register";
+import "@/app/globals.css";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
