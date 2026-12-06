@@ -269,7 +269,9 @@ src/
 public/
   sw.js                         service worker — push, subscription change, click
   manifest.json                 PWA manifest (required for iOS push support)
-  icon.png                      app icon (notifications + favicon + home screen)
+  icon.svg  icon.png  icon-192.png   the logo — favicon, notifications, PWA
+  icon-maskable.png  apple-icon.png  full-bleed versions for Android and iOS
+  badge.png                     single-colour silhouette for the Android status bar
 
 scripts/                        new-card, bulk-cards, migrate, seed
 ```

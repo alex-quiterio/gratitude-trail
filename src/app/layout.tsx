@@ -20,7 +20,13 @@ const lora = Lora({
 export const metadata = {
   title: "Gratitude Token",
   description: "Scan a gratitude token card and add yourself to its timeline.",
-  icons: { icon: "/icon.png", apple: "/icon.png" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-icon.png",
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
