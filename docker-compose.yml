@@ -9,17 +9,34 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/migrations/0001_init.sql:/docker-entrypoint-initdb.d/01_init.sql
+      # Applied in order the first time the volume is created. For an existing
+      # volume run `pnpm db:migrate` instead.
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gratitude"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+        NEXT_PUBLIC_BASE_URL: http://localhost:3000
     ports:
       - "3000:3000"
     environment:
-      POSTGRES_URL: postgres://postgres:postgres@postgres:5433/gratitude
+      # Inside the compose network Postgres listens on 5432 (5433 is the host port).
+      POSTGRES_URL: postgres://postgres:postgres@postgres:5432/gratitude
       NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      THEME_TIMEZONE: ${THEME_TIMEZONE:-UTC}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

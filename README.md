@@ -214,7 +214,7 @@ reason about long-term.
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript 7 · `postgres` · `web-push` ·
-Playfair Display + Lora via `next/font/google`. Needs Node 22 or newer. Deploys
+Playfair Display + Lora via `next/font/google`. Runs on Node 26 (see `.nvmrc`). Deploys
 to Vercel; runs locally against any Postgres.
 
 Imports always use the `@/` alias (→ `src/`), never relative paths.
